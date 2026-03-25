@@ -1,0 +1,568 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Street Crousty — Commander</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;700;800&family=DM+Sans:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  :root{
+    --bg:#0d0d0d;--surface:#1a1a1a;--surface2:#222;--border:#2e2e2e;
+    --accent:#FF5C00;--accent2:#FFB347;--text:#f0ede8;--muted:#888;
+    --success:#2ecc71;--radius:14px;
+  }
+  body{background:var(--bg);color:var(--text);font-family:'DM Sans',sans-serif;font-size:15px;min-height:100vh}
+  h1,h2,h3,h4{font-family:'Syne',sans-serif}
+
+  .screen{display:none;min-height:100vh;padding-bottom:120px}
+  .screen.active{display:block}
+
+  .hero{background:linear-gradient(160deg,#1a0800 0%,#0d0d0d 60%);padding:3rem 1.5rem 2rem;text-align:center;border-bottom:1px solid var(--border)}
+  .logo{font-family:'Syne',sans-serif;font-size:2.8rem;font-weight:800;color:var(--accent);letter-spacing:-1px}
+  .logo span{color:var(--text)}
+  .tagline{color:var(--muted);font-size:14px;margin-top:6px}
+
+  .section{margin:0;padding:1.25rem 1.5rem;border-bottom:1px solid var(--border)}
+  .section-title{font-size:11px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--accent);margin-bottom:1rem}
+  .section-label{font-size:15px;font-weight:500;color:var(--text);margin-bottom:0.5rem}
+
+  input[type=text],input[type=tel],select{
+    width:100%;background:var(--surface);border:1px solid var(--border);
+    border-radius:10px;padding:12px 14px;color:var(--text);font-size:15px;
+    font-family:'DM Sans',sans-serif;outline:none;transition:border .2s;
+  }
+  input[type=text]:focus,input[type=tel]:focus,select:focus{border-color:var(--accent)}
+  select option{background:var(--surface2)}
+  .input-group{display:flex;flex-direction:column;gap:10px;margin-bottom:10px}
+
+  .card-grid{display:flex;flex-direction:column;gap:8px}
+  .radio-card{display:flex;align-items:center;gap:12px;background:var(--surface);border:1.5px solid var(--border);border-radius:var(--radius);padding:14px;cursor:pointer;transition:border .2s,background .2s}
+  .radio-card.selected{border-color:var(--accent);background:#1f0d00}
+  .radio-card input[type=radio]{accent-color:var(--accent);width:18px;height:18px;flex-shrink:0}
+  .radio-card-label{flex:1}
+  .radio-card-name{font-weight:500;font-size:14px}
+  .radio-card-desc{font-size:12px;color:var(--muted);margin-top:2px}
+  .badge{font-size:11px;background:#FF5C00;color:#fff;padding:3px 8px;border-radius:20px;font-weight:700}
+
+  .qty-row{display:flex;align-items:center;justify-content:space-between;background:var(--surface);border-radius:var(--radius);padding:14px;border:1px solid var(--border)}
+  .qty-info{flex:1}
+  .qty-title{font-weight:500;font-size:14px}
+  .qty-price{font-size:12px;color:var(--accent);margin-top:2px}
+  .qty-ctrl{display:flex;align-items:center;gap:12px}
+  .qty-btn{width:36px;height:36px;border-radius:50%;background:var(--surface2);border:1px solid var(--border);color:var(--text);font-size:20px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:background .2s;flex-shrink:0;line-height:1}
+  .qty-btn:hover{background:var(--accent);border-color:var(--accent)}
+  .qty-val{font-size:18px;font-weight:700;min-width:28px;text-align:center}
+
+  .drinks-grid{display:flex;flex-direction:column;gap:8px}
+  .drink-row{display:flex;align-items:center;gap:10px;background:var(--surface);border-radius:10px;padding:10px 12px;border:1px solid var(--border)}
+  .drink-num{font-size:12px;color:var(--muted);min-width:20px}
+  .drink-select{flex:1;padding:8px 10px;font-size:13px}
+
+  .extras-box{background:var(--surface);border-radius:var(--radius);border:1px solid var(--border);overflow:hidden}
+  .extra-row{display:flex;align-items:center;justify-content:space-between;padding:14px;border-bottom:1px solid var(--border)}
+  .extra-row:last-child{border-bottom:none}
+  .extra-name{font-size:14px;font-weight:500}
+  .extra-price{font-size:12px;color:var(--accent);margin-top:2px}
+
+  .delivery-grid{display:flex;gap:10px}
+  .delivery-card{flex:1;background:var(--surface);border:1.5px solid var(--border);border-radius:var(--radius);padding:14px;cursor:pointer;text-align:center;transition:all .2s}
+  .delivery-card.selected{border-color:var(--accent);background:#1f0d00}
+  .delivery-card input{display:none}
+  .delivery-icon{font-size:24px;margin-bottom:6px}
+  .delivery-name{font-weight:600;font-size:14px}
+  .delivery-price{font-size:12px;color:var(--muted);margin-top:4px}
+  .delivery-card.selected .delivery-name{color:var(--accent)}
+
+  .total-bar{position:fixed;bottom:0;left:0;right:0;background:#111;border-top:1px solid var(--border);padding:14px 1.5rem;z-index:100}
+  .total-inner{display:flex;align-items:center;justify-content:space-between;max-width:500px;margin:0 auto}
+  .total-label{font-size:13px;color:var(--muted)}
+  .total-amount{font-family:'Syne',sans-serif;font-size:24px;font-weight:800;color:var(--accent)}
+  .order-btn{background:var(--accent);color:#fff;border:none;border-radius:12px;padding:14px 24px;font-family:'Syne',sans-serif;font-weight:700;font-size:15px;cursor:pointer;transition:opacity .2s;white-space:nowrap}
+  .order-btn:hover{opacity:.85}
+  .order-btn:disabled{opacity:.4;cursor:not-allowed}
+
+  .success-screen{padding:2rem 1.5rem;text-align:center}
+  .success-icon{width:80px;height:80px;border-radius:50%;background:#1a2e1a;display:flex;align-items:center;justify-content:center;margin:2rem auto 1.5rem;font-size:36px}
+  .order-number{font-family:'Syne',sans-serif;font-size:2rem;font-weight:800;color:var(--accent);margin:1rem 0 0.5rem}
+  .wait-card{background:var(--surface);border-radius:var(--radius);padding:1.5rem;margin:1.5rem 0;border:1px solid var(--border)}
+  .wait-time{font-family:'Syne',sans-serif;font-size:2.5rem;font-weight:800;color:var(--accent2)}
+  .pickup-card{background:#0d1a0d;border:1px solid #1f3d1f;border-radius:var(--radius);padding:1.25rem;margin:1rem 0;text-align:left}
+  .wa-btn{display:flex;align-items:center;justify-content:center;gap:10px;background:#25D366;color:#fff;border:none;border-radius:12px;padding:16px 24px;font-size:15px;font-weight:600;cursor:pointer;width:100%;margin:1rem 0;font-family:'DM Sans',sans-serif}
+  .summary-card{background:var(--surface);border-radius:var(--radius);padding:1.25rem;margin:1rem 0;border:1px solid var(--border);text-align:left}
+  .summary-line{display:flex;justify-content:space-between;font-size:14px;padding:4px 0;color:var(--muted)}
+  .summary-line.total{color:var(--text);font-weight:600;font-size:15px;border-top:1px solid var(--border);margin-top:8px;padding-top:10px}
+
+  .info-text{font-size:13px;color:var(--muted);margin-top:6px}
+  .address-block{background:#0d1a0d;border:1px solid #1f3d1f;border-radius:10px;padding:12px 14px;font-size:14px;color:#7fc47f;margin-top:10px}
+</style>
+</head>
+<body>
+
+<!-- ═══ ÉCRAN 1 : FORMULAIRE DE COMMANDE ═══ -->
+<div class="screen active" id="screen-order">
+
+  <div class="hero">
+    <div class="logo">Street <span>Crousty</span></div>
+    <div class="tagline">Commandez en quelques secondes</div>
+  </div>
+
+  <!-- 1. INFOS CLIENT -->
+  <div class="section">
+    <div class="section-title">Vos informations</div>
+    <div class="input-group">
+      <div>
+        <div class="section-label">Nom complet</div>
+        <input type="text" id="customer-name" placeholder="Jean Dupont" />
+      </div>
+      <div>
+        <div class="section-label">Téléphone (avec indicatif)</div>
+        <input type="tel" id="customer-phone" placeholder="+33 6 12 34 56 78" />
+      </div>
+    </div>
+  </div>
+
+  <!-- 2. TYPE DE CROUSTY -->
+  <div class="section">
+    <div class="section-title">Type de Crousty</div>
+    <div class="card-grid" id="crousty-grid">
+      <label class="radio-card selected">
+        <input type="radio" name="crousty" value="sweet-spicy" checked>
+        <div class="radio-card-label">
+          <div class="radio-card-name">Sweet &amp; Spicy Crousty</div>
+          <div class="radio-card-desc">Sauce sucrée + sauce épicée</div>
+        </div>
+        <span class="badge">🔥</span>
+      </label>
+      <label class="radio-card">
+        <input type="radio" name="crousty" value="sweet-only">
+        <div class="radio-card-label">
+          <div class="radio-card-name">Sweet Only Crousty</div>
+          <div class="radio-card-desc">Sauce sucrée uniquement</div>
+        </div>
+        <span class="badge">🍯</span>
+      </label>
+      <label class="radio-card">
+        <input type="radio" name="crousty" value="spicy-only">
+        <div class="radio-card-label">
+          <div class="radio-card-name">Spicy Only Crousty</div>
+          <div class="radio-card-desc">Sauce épicée uniquement</div>
+        </div>
+        <span class="badge">🌶️</span>
+      </label>
+      <label class="radio-card">
+        <input type="radio" name="crousty" value="no-sauce">
+        <div class="radio-card-label">
+          <div class="radio-card-name">Crousty Sans Sauce</div>
+          <div class="radio-card-desc">Nature, sans sauce</div>
+        </div>
+      </label>
+    </div>
+  </div>
+
+  <!-- 3. QUANTITÉ TASTY -->
+  <div class="section">
+    <div class="section-title">Tasty</div>
+    <div class="qty-row">
+      <div class="qty-info">
+        <div class="qty-title">Nombre de Tasty</div>
+        <div class="qty-price">9€ par Tasty · boisson incluse</div>
+      </div>
+      <div class="qty-ctrl">
+        <button class="qty-btn" onclick="changeQty('tasty',-1)">−</button>
+        <span class="qty-val" id="tasty-val">0</span>
+        <button class="qty-btn" onclick="changeQty('tasty',1)">+</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 4. BOISSONS -->
+  <div class="section" id="drinks-section">
+    <div class="section-title">Boissons incluses</div>
+    <p class="info-text" style="margin-bottom:12px">Choisissez une boisson par Tasty commandé</p>
+    <div class="drinks-grid" id="drinks-grid">
+      <p class="info-text" id="drinks-empty">Sélectionnez d'abord le nombre de Tasty.</p>
+    </div>
+  </div>
+
+  <!-- 5. EXTRAS -->
+  <div class="section">
+    <div class="section-title">Extras</div>
+    <div class="extras-box">
+      <div class="extra-row">
+        <div>
+          <div class="extra-name">Sauce supplémentaire</div>
+          <div class="extra-price">+0,50€ par extra</div>
+        </div>
+        <div class="qty-ctrl">
+          <button class="qty-btn" onclick="changeQty('sauce',-1)">−</button>
+          <span class="qty-val" id="sauce-val">0</span>
+          <button class="qty-btn" onclick="changeQty('sauce',1)">+</button>
+        </div>
+      </div>
+      <div class="extra-row">
+        <div>
+          <div class="extra-name">Poulet supplémentaire</div>
+          <div class="extra-price">+2€ par extra</div>
+        </div>
+        <div class="qty-ctrl">
+          <button class="qty-btn" onclick="changeQty('chicken',-1)">−</button>
+          <span class="qty-val" id="chicken-val">0</span>
+          <button class="qty-btn" onclick="changeQty('chicken',1)">+</button>
+        </div>
+      </div>
+    </div>
+    <p class="info-text" style="margin-top:8px">Les extras s'appliquent à vos Tasty commandés.</p>
+  </div>
+
+  <!-- 6. TENDERS -->
+  <div class="section">
+    <div class="section-title">Tenders</div>
+    <div class="qty-row">
+      <div class="qty-info">
+        <div class="qty-title">Box 5 Tenders</div>
+        <div class="qty-price">5€ par box · sauce sucrée uniquement</div>
+      </div>
+      <div class="qty-ctrl">
+        <button class="qty-btn" onclick="changeQty('tenders',-1)">−</button>
+        <span class="qty-val" id="tenders-val">0</span>
+        <button class="qty-btn" onclick="changeQty('tenders',1)">+</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 7. MODE DE RÉCUPÉRATION -->
+  <div class="section">
+    <div class="section-title">Mode de récupération</div>
+    <div class="delivery-grid">
+      <label class="delivery-card selected" id="card-pickup" onclick="selectDelivery('pickup')">
+        <input type="radio" name="delivery" value="pickup" checked>
+        <div class="delivery-icon">🏠</div>
+        <div class="delivery-name">Retrait</div>
+        <div class="delivery-price">Gratuit</div>
+      </label>
+      <label class="delivery-card" id="card-delivery" onclick="selectDelivery('delivery')">
+        <input type="radio" name="delivery" value="delivery">
+        <div class="delivery-icon">🛵</div>
+        <div class="delivery-name">Livraison</div>
+        <div class="delivery-price">+2,50€</div>
+      </label>
+    </div>
+    <div class="address-block" id="pickup-address" style="display:flex;gap:8px;align-items:flex-start;margin-top:12px">
+      <span>📍</span>
+      <div>
+        <div style="font-weight:600;margin-bottom:2px">Adresse de retrait</div>
+        <!-- ✏️ REMPLACEZ L'ADRESSE CI-DESSOUS -->
+        <div style="color:#9fd49f">123 Rue Example, 75001 Paris</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- BARRE TOTAL FIXE -->
+  <div class="total-bar">
+    <div class="total-inner">
+      <div>
+        <div class="total-label">Total estimé</div>
+        <div class="total-amount" id="total-display">0,00€</div>
+      </div>
+      <button class="order-btn" id="order-btn" onclick="goToPayment()">Commander →</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ ÉCRAN 2 : RÉCAPITULATIF & PAIEMENT ═══ -->
+<div class="screen" id="screen-payment">
+  <div style="padding:2rem 1.5rem">
+    <div style="font-family:'Syne',sans-serif;font-size:1.5rem;font-weight:700;margin-bottom:1.5rem">Récapitulatif</div>
+    <div class="summary-card" id="recap-card"></div>
+
+    <div style="margin:1.5rem 0">
+      <div class="section-label" style="margin-bottom:10px">Paiement sécurisé</div>
+      <div style="background:var(--surface);border-radius:var(--radius);padding:1.25rem;border:1px solid var(--border)">
+        <div style="display:flex;gap:8px;align-items:center;margin-bottom:14px">
+          <span style="font-size:20px">💳</span>
+          <span style="font-size:13px;color:var(--muted)">Carte bancaire — paiement sécurisé Stripe</span>
+        </div>
+        <!--
+          ✏️ INTÉGRATION STRIPE :
+          1. Créez un compte Stripe sur stripe.com
+          2. Récupérez votre clé publique (pk_live_...)
+          3. Remplacez ce bloc par Stripe Checkout ou Stripe Elements
+          4. Exemple : https://stripe.com/docs/checkout/quickstart
+        -->
+        <div style="background:#111;border:1px solid #333;border-radius:8px;padding:14px;font-size:13px;color:var(--muted);text-align:center">
+          🔒 Intégrez ici votre Stripe Checkout (clé publique pk_live_...)
+        </div>
+        <p style="font-size:11px;color:var(--muted);margin-top:10px;text-align:center">Vos données bancaires sont chiffrées et sécurisées par Stripe</p>
+      </div>
+    </div>
+
+    <button class="order-btn" style="width:100%;padding:16px;font-size:16px" onclick="simulatePayment()">
+      Payer <span id="pay-amount"></span>
+    </button>
+    <button style="width:100%;background:none;border:none;color:var(--muted);padding:14px;cursor:pointer;font-size:14px;margin-top:6px" onclick="goTo('screen-order')">
+      ← Modifier ma commande
+    </button>
+  </div>
+</div>
+
+<!-- ═══ ÉCRAN 3 : CONFIRMATION ═══ -->
+<div class="screen" id="screen-success">
+  <div class="success-screen">
+    <div class="success-icon">✅</div>
+    <div style="font-family:'Syne',sans-serif;font-size:1rem;font-weight:700;color:var(--muted);letter-spacing:2px">COMMANDE CONFIRMÉE</div>
+    <div class="order-number" id="success-order-num">#SC-0000</div>
+    <p style="color:var(--muted);font-size:14px;margin-bottom:1.5rem">Merci pour votre commande !</p>
+
+    <div class="wait-card">
+      <div style="font-size:13px;color:var(--muted);margin-bottom:6px">Temps d'attente estimé</div>
+      <div class="wait-time" id="success-wait">— min</div>
+      <div style="font-size:12px;color:var(--muted);margin-top:4px">Nous préparons votre commande avec soin 🍗</div>
+    </div>
+
+    <div class="summary-card" id="success-recap"></div>
+
+    <!-- Adresse retrait (visible uniquement si retrait) -->
+    <div class="pickup-card" id="success-pickup" style="display:none">
+      <div style="font-size:11px;font-weight:700;letter-spacing:2px;color:#7fc47f;margin-bottom:8px">ADRESSE DE RETRAIT</div>
+      <div style="display:flex;gap:8px;align-items:flex-start">
+        <span>📍</span>
+        <!-- ✏️ REMPLACEZ L'ADRESSE CI-DESSOUS -->
+        <div style="color:#9fd49f;font-size:14px">123 Rue Example, 75001 Paris</div>
+      </div>
+    </div>
+
+    <button class="wa-btn" onclick="openWhatsApp()">
+      <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" style="width:22px;height:22px;fill:#fff"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+      Contacter sur WhatsApp
+    </button>
+    <p style="font-size:13px;color:var(--muted)">Pour toute question ou modification de commande</p>
+
+    <button style="margin-top:2rem;background:none;border:1px solid var(--border);border-radius:12px;padding:12px 28px;color:var(--muted);cursor:pointer;font-size:14px;font-family:'DM Sans',sans-serif" onclick="newOrder()">
+      Passer une nouvelle commande
+    </button>
+  </div>
+</div>
+
+<script>
+  // ═══════════════════════════════════════
+  // ✏️  CONFIGURATION — MODIFIEZ ICI
+  // ═══════════════════════════════════════
+
+  const CONFIG = {
+    whatsappNumber: '+33600000000',   // ← Votre numéro WhatsApp (avec indicatif, sans espaces)
+    pickupAddress:  '123 Rue Example, 75001 Paris', // ← Votre adresse de retrait
+    drinks: [                         // ← Vos 6 boissons
+      'Boisson 1',
+      'Boisson 2',
+      'Boisson 3',
+      'Boisson 4',
+      'Boisson 5',
+      'Boisson 6'
+    ],
+    // Supabase (optionnel) — décommentez et remplissez pour activer l'historique des commandes
+    // supabaseUrl: 'https://VOTRE_PROJET.supabase.co',
+    // supabaseKey: 'VOTRE_CLE_ANON',
+  };
+
+  // ═══════════════════════════════════════
+  // LOGIQUE APPLICATION
+  // ═══════════════════════════════════════
+
+  let qty = { tasty: 0, sauce: 0, chicken: 0, tenders: 0 };
+  let deliveryMode = 'pickup';
+  let drinkChoices = [];
+
+  function changeQty(type, delta) {
+    qty[type] = Math.max(0, Math.min(20, qty[type] + delta));
+    document.getElementById(type + '-val').textContent = qty[type];
+    if (type === 'tasty') updateDrinks();
+    updateTotal();
+  }
+
+  function updateDrinks() {
+    const n = qty.tasty;
+    drinkChoices = drinkChoices.slice(0, n);
+    while (drinkChoices.length < n) drinkChoices.push('');
+    const grid = document.getElementById('drinks-grid');
+    const empty = document.getElementById('drinks-empty');
+    if (n === 0) {
+      grid.innerHTML = '';
+      grid.appendChild(empty);
+      empty.style.display = '';
+      return;
+    }
+    empty.style.display = 'none';
+    grid.innerHTML = '';
+    for (let i = 0; i < n; i++) {
+      const row = document.createElement('div');
+      row.className = 'drink-row';
+      row.innerHTML = `<span class="drink-num">#${i + 1}</span>
+        <select class="drink-select" onchange="drinkChoices[${i}]=this.value">
+          <option value="">Choisir une boisson...</option>
+          ${CONFIG.drinks.map(d => `<option value="${d}" ${drinkChoices[i] === d ? 'selected' : ''}>${d}</option>`).join('')}
+        </select>`;
+      grid.appendChild(row);
+    }
+  }
+
+  function selectDelivery(mode) {
+    deliveryMode = mode;
+    document.getElementById('card-pickup').classList.toggle('selected', mode === 'pickup');
+    document.getElementById('card-delivery').classList.toggle('selected', mode === 'delivery');
+    document.getElementById('pickup-address').style.display = mode === 'pickup' ? 'flex' : 'none';
+    updateTotal();
+  }
+
+  function calcTotal() {
+    let t = qty.tasty * 9 + qty.sauce * 0.5 + qty.chicken * 2 + qty.tenders * 5;
+    if (deliveryMode === 'delivery') t += 2.5;
+    return t;
+  }
+
+  function fmt(n) {
+    return n.toFixed(2).replace('.', ',') + '€';
+  }
+
+  function updateTotal() {
+    document.getElementById('total-display').textContent = fmt(calcTotal());
+  }
+
+  function buildRecap(container) {
+    const croustyLabels = {
+      'sweet-spicy': 'Sweet & Spicy',
+      'sweet-only':  'Sweet Only',
+      'spicy-only':  'Spicy Only',
+      'no-sauce':    'Sans Sauce'
+    };
+    const croustyVal = document.querySelector('input[name=crousty]:checked')?.value || '';
+    const lines = [];
+    if (qty.tasty > 0) {
+      lines.push([`${qty.tasty}× Tasty ${croustyLabels[croustyVal] || ''} (boisson incluse)`, fmt(qty.tasty * 9)]);
+      drinkChoices.forEach((d, i) => {
+        if (d) lines.push([`  └ Boisson #${i+1}: ${d}`, '']);
+      });
+    }
+    if (qty.sauce > 0)   lines.push([`${qty.sauce}× Sauce supplémentaire`, fmt(qty.sauce * 0.5)]);
+    if (qty.chicken > 0) lines.push([`${qty.chicken}× Poulet supplémentaire`, fmt(qty.chicken * 2)]);
+    if (qty.tenders > 0) lines.push([`${qty.tenders}× Box 5 Tenders`, fmt(qty.tenders * 5)]);
+    if (deliveryMode === 'delivery') lines.push(['Livraison', '2,50€']);
+    container.innerHTML = lines.map(([l, r]) =>
+      `<div class="summary-line"><span>${l}</span><span style="color:var(--text)">${r}</span></div>`
+    ).join('') + `<div class="summary-line total"><span>Total</span><span style="color:var(--accent)">${fmt(calcTotal())}</span></div>`;
+  }
+
+  function goToPayment() {
+    const name  = document.getElementById('customer-name').value.trim();
+    const phone = document.getElementById('customer-phone').value.trim();
+    if (!name || !phone) {
+      alert('Veuillez renseigner votre nom et numéro de téléphone.');
+      return;
+    }
+    if (qty.tasty === 0 && qty.tenders === 0) {
+      alert('Ajoutez au moins un article à votre commande.');
+      return;
+    }
+    if (qty.tasty > 0 && drinkChoices.some(d => !d)) {
+      alert('Veuillez choisir une boisson pour chaque Tasty commandé.');
+      return;
+    }
+    buildRecap(document.getElementById('recap-card'));
+    document.getElementById('pay-amount').textContent = fmt(calcTotal());
+    goTo('screen-payment');
+  }
+
+  function simulatePayment() {
+    // ─────────────────────────────────────────────────────
+    // ✏️ STRIPE : Remplacez cette fonction par l'appel
+    //    à votre Stripe Checkout Session ou Payment Intent
+    //    Docs : https://stripe.com/docs/checkout/quickstart
+    // ─────────────────────────────────────────────────────
+
+    const orderNum  = 'SC-' + String(Math.floor(1000 + Math.random() * 9000));
+    const waitTime  = (4 * qty.tasty) + 10; // Formule cachée — non visible client
+
+    document.getElementById('success-order-num').textContent = '#' + orderNum;
+    document.getElementById('success-wait').textContent      = waitTime + ' min';
+
+    buildRecap(document.getElementById('success-recap'));
+
+    const pickupEl = document.getElementById('success-pickup');
+    pickupEl.style.display = deliveryMode === 'pickup' ? 'block' : 'none';
+
+    goTo('screen-success');
+
+    // ─────────────────────────────────────────────────────
+    // ✏️ SUPABASE : Décommentez pour sauvegarder la commande
+    // saveOrderToSupabase(orderNum);
+    // ─────────────────────────────────────────────────────
+  }
+
+  // ─────────────────────────────────────────────────────
+  // ✏️ SUPABASE : Décommentez et remplissez CONFIG pour activer
+  // async function saveOrderToSupabase(orderNum) {
+  //   const { createClient } = await import('https://esm.sh/@supabase/supabase-js@2');
+  //   const supabase = createClient(CONFIG.supabaseUrl, CONFIG.supabaseKey);
+  //   await supabase.from('orders').insert({
+  //     order_num:     orderNum,
+  //     customer_name: document.getElementById('customer-name').value.trim(),
+  //     phone:         document.getElementById('customer-phone').value.trim(),
+  //     crousty_type:  document.querySelector('input[name=crousty]:checked')?.value,
+  //     tasty_qty:     qty.tasty,
+  //     drinks:        drinkChoices,
+  //     sauce_extra:   qty.sauce,
+  //     chicken_extra: qty.chicken,
+  //     tenders_qty:   qty.tenders,
+  //     delivery_mode: deliveryMode,
+  //     total:         calcTotal(),
+  //     wait_minutes:  (4 * qty.tasty) + 10,
+  //     created_at:    new Date().toISOString()
+  //   });
+  // }
+  // ─────────────────────────────────────────────────────
+
+  function openWhatsApp() {
+    const name     = document.getElementById('customer-name').value.trim();
+    const orderNum = document.getElementById('success-order-num').textContent;
+    const msg      = encodeURIComponent(
+      `Bonjour Street Crousty ! 🍗\nJe viens de passer la commande ${orderNum} au nom de ${name}.\nJe vous contacte pour une question.`
+    );
+    const number = CONFIG.whatsappNumber.replace(/\D/g, '');
+    window.open(`https://wa.me/${number}?text=${msg}`, '_blank');
+  }
+
+  function goTo(id) {
+    document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+    document.getElementById(id).classList.add('active');
+    window.scrollTo(0, 0);
+  }
+
+  function newOrder() {
+    qty = { tasty: 0, sauce: 0, chicken: 0, tenders: 0 };
+    drinkChoices = [];
+    ['tasty', 'sauce', 'chicken', 'tenders'].forEach(k => {
+      document.getElementById(k + '-val').textContent = '0';
+    });
+    document.getElementById('customer-name').value  = '';
+    document.getElementById('customer-phone').value = '';
+    document.querySelector('input[name=crousty][value=sweet-spicy]').checked = true;
+    document.querySelectorAll('.radio-card').forEach((c, i) => c.classList.toggle('selected', i === 0));
+    updateDrinks();
+    updateTotal();
+    selectDelivery('pickup');
+    goTo('screen-order');
+  }
+
+  // Mise à jour visuelle des cartes radio
+  document.querySelectorAll('.radio-card input').forEach(inp => {
+    inp.addEventListener('change', () => {
+      document.querySelectorAll('.radio-card').forEach(c => c.classList.remove('selected'));
+      inp.closest('.radio-card').classList.add('selected');
+    });
+  });
+
+  updateTotal();
+  updateDrinks();
+</script>
+</body>
+</html>
